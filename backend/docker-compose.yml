@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  irt-db:
+    image: mysql:9.5
+    container_name: irt-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: irt
+      MYSQL_USER: irt_admin
+      MYSQL_PASSWORD: irt_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.3
+    container_name: myadmin
+    restart: always
+    environment:
+      PMA_HOST: irt-db
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - irt-db
+
+volumes:
+  db-data:

@@ -1,0 +1,63 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+enum role {
+  student
+  teacher
+  admin
+}
+
+Table classes {
+  id integer [primary key]
+  name varchar(255) [not null]
+}
+
+Table users {
+  id integer [primary key]
+  name varchar(255) [not null]
+  role role
+  class_id integer [ref: > classes.id]
+}
+
+Table oauth_accounts {
+  id integer [primary key]
+  user_id integer [ref: > users.id]
+  provider varchar(50) [not null]
+  provider_user_id varchar(255) [not null]
+  access_token text
+  refresh_token text
+  token_expiry timestamp
+
+  indexes {
+    (provider, provider_user_id) [unique]
+  }
+}
+
+Table prompt_sets {
+  id integer [primary key]
+  name varchar(255)
+}
+
+Table prompts {
+  id integer [primary key]
+  set_id integer [not null, ref: > prompt_sets.id]
+  source varchar [not null]
+  target varchar [not null]
+}
+
+Table class_sets {
+  class_id integer [not null, ref: > classes.id]
+  set_id integer [not null, ref: > prompt_sets.id]
+  indexes {
+    (class_id, set_id) [pk]
+  }
+}
+
+Table attempts {
+  id integer [primary key]
+  user_id integer [not null, ref: > users.id]
+  prompt_id integer [not null, ref: > prompts.id]
+  correct boolean [not null]
+  attempted_at timestamp [default: `now()`]
+}
+
